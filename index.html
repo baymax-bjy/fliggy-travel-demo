@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=750, user-scalable=no">
+  <title>飞猪千问 - 差旅Agent</title>
+  <style>
+    @font-face {
+      font-family: 'Fliggy Sans 102';
+      src: url('https://g.alicdn.com/trip/common-assets/1.1.9/fonts/FliggySans102-Md.ttf') format('truetype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    :root {
+      --color-darkgray: #0f131a;
+      --color-midgray: #5c5f66;
+      --color-lightgray: #919499;
+      --color-indigo-1: #6666ff;
+      --color-indigo-4: #EBEBFF;
+      --color-warning-1: #ff3333;
+      --color-pay-1: #ff5533;
+      --color-white: #ffffff;
+      --color-label: #F7F8FA;
+      --color-bg: #f2f3f5;
+      --radius-xl: 36px;
+      --radius-l: 24px;
+      --radius-m: 12px;
+      --radius-s: 6px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'PingFang SC', 'SimHei', sans-serif;
+      background: var(--color-label);
+    }
+    /* 选择器组件样式 */
+    .selector-component {
+      width: 690px;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .selector-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .selector-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .selector-option {
+      height: 84px;
+      padding: 12px;
+      background: var(--color-white);
+      border: 1px solid rgba(15, 19, 26, 0.12);
+      border-radius: var(--radius-l);
+      font-size: 26px;
+      font-weight: 500;
+      color: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .selector-option.is-active {
+      background: var(--color-indigo-4);
+      border-color: var(--color-indigo-1);
+    }
+    .confirm-button {
+      width: 100%;
+      height: 80px;
+      background: var(--color-indigo-4);
+      border: none;
+      border-radius: var(--radius-l);
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--color-indigo-1);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .confirm-button:hover {
+      background-color: #dcdbff;
+    }
+    .confirm-button.primary {
+      background: var(--color-indigo-1);
+      color: white;
+    }
+    .confirm-button:disabled {
+      background: var(--color-bg);
+      color: var(--color-lightgray);
+      cursor: not-allowed;
+    }
+    /* 交通卡组件样式 */
+    .flight-card {
+      width: 690px;
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      margin-top: 24px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-icon.flight { background: #4DA6FF; }
+    .card-icon.train { background: #0BC968; }
+    .card-title {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--color-darkgray);
+    }
+    .card-body {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 420px;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      color: var(--color-lightgray);
+    }
+    .info-row.dark {
+      color: var(--color-darkgray);
+    }
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: #D2D4D9;
+    }
+    .itinerary {
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .time-block {
+      display: flex;
+      flex-direction: column;
+    }
+    .time-block.start { align-items: flex-start; }
+    .time-block.end { align-items: flex-end; }
+    .time {
+      font-family: 'Fliggy Sans 102', 'PingFang SC', 'SimHei', sans-serif;
+      font-size: 42px;
+      font-weight: bold;
+      color: var(--color-darkgray);
+    }
+    .station {
+      font-size: 22px;
+      color: var(--color-darkgray);
+      margin-top: 14px;
+    }
+    .duration-line {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .duration {
+      font-size: 22px;
+      color: #999999;
+    }
+    .arrow-line {
+      width: 100%;
+      height: 1px;
+      background: rgba(230, 231, 235, 0.8);
+      position: relative;
+    }
+    .arrow-line::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid rgba(230, 231, 235, 0.8);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+    .card-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .price-area {
+      padding-top: 24px;
+      padding-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .original-price {
+      font-size: 20px;
+      color: var(--color-lightgray);
+      text-decoration: line-through;
+    }
+    .current-price {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .currency {
+      font-family: 'Fliggy Sans 102', 'PingFang SC', 'SimHei', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .amount {
+      font-family: 'Fliggy Sans 102', 'PingFang SC', 'SimHei', sans-serif;
+      font-size: 42px;
+      color: var(--color-darkgray);
+    }
+    .discount-tag {
+      height: 28px;
+      padding: 0 4px;
+      font-size: 20px;
+      color: var(--color-pay-1);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .discount-divider {
+      width: 1px;
+      height: 14px;
+      border-left: 1px dashed #FFB2A3;
+    }
+    .book-btn {
+      width: 96px;
+      height: 60px;
+      background: var(--color-indigo-4);
+      color: var(--color-indigo-1);
+      font-size: 24px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-l);
+      cursor: pointer;
+    }
+    /* 商品卡组件样式 */
+    .hotel-card-wrapper {
+      width: 690px;
+      padding-top: 24px;
+    }
+    .hotel-card {
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      gap: 24px;
+    }
+    .hotel-image {
+      width: 140px;
+      height: 210px;
+      border-radius: var(--radius-l);
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+    .hotel-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .hotel-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hotel-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 42px;
+    }
+    .hotel-name {
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hotel-tag {
+      background: var(--color-bg);
+      border-radius: var(--radius-s);
+      padding: 0 8px;
+      height: 32px;
+      font-size: 22px;
+      color: var(--color-lightgray);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .hotel-info {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 24px;
+      line-height: 1.4;
+      min-height: 34px;
+    }
+    .hotel-rating {
+      color: var(--color-indigo-1);
+      font-weight: 500;
+    }
+    .hotel-desc {
+      color: var(--color-midgray);
+    }
+    .hotel-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+    .hotel-price-area {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .hotel-price {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      color: var(--color-darkgray);
+    }
+    .hotel-currency {
+      font-family: 'Fliggy Sans 102', 'PingFang SC', 'SimHei', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .hotel-amount {
+      font-family: 'Fliggy Sans 102', 'PingFang SC', 'SimHei', sans-serif;
+      font-size: 42px;
+      line-height: 0.64;
+    }
+    .hotel-suffix {
+      font-size: 20px;
+    }
+    .hotel-discount {
+      font-size: 20px;
+      color: var(--color-pay-1);
+      min-height: 28px;
+      line-height: 28px;
+    }
+    /* 酒店推荐理由 */
+    .hotel-reason {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #FFF5F0;
+      border-radius: var(--radius-m);
+      font-size: 22px;
+      color: var(--color-pay-1);
+      line-height: 1.5;
+    }
+    .hotel-reason-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .hotel-reason-text {
+      color: var(--color-midgray);
+      font-size: 22px;
+    }
+    /* 机票推荐理由 */
+    .flight-reason {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #F0F7FF;
+      border-radius: var(--radius-m);
+      font-size: 22px;
+      color: var(--color-indigo-1);
+      line-height: 1.5;
+    }
+    .flight-reason-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .flight-reason-text {
+      color: var(--color-midgray);
+      font-size: 22px;
+    }
+    /* 文本样式 */
+    .ai-text {
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--color-darkgray);
+      margin: 0;
+      padding: 24px 0;
+    }
+    .ai-text h2 {
+      font-size: 32px;
+      font-weight: 500;
+      margin: 24px 0 12px;
+    }
+    /* 问答样式 */
+    .question-block {
+      width: 690px;
+      margin-top: 36px;
+    }
+    .question-title {
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .question-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--color-indigo-4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--color-indigo-1);
+      flex-shrink: 0;
+    }
+    .sub-question {
+      font-size: 26px;
+      color: var(--color-midgray);
+      margin: 18px 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* 用户选择结果气泡 */
+    .user-choice-bubble {
+      display: flex;
+      justify-content: flex-end;
+      padding: 18px 0;
+      width: 690px;
+      animation: fadeIn 0.3s ease;
+    }
+    .user-choice-content {
+      max-width: 600px;
+      padding: 24px 30px;
+      background: linear-gradient(180deg, #E4E4FF 0%, #EDEDFF 100%);
+      border-radius: 30px;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      line-height: 1.6;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 方案对比标签 */
+    .plan-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--color-indigo-1);
+      margin-bottom: 12px;
+      margin-top: 36px;
+    }
+    .plan-badge {
+      background: var(--color-indigo-4);
+      padding: 4px 12px;
+      border-radius: var(--radius-s);
+      font-size: 22px;
+    }
+    /* 上传按钮 */
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 84px;
+      padding: 0 36px;
+      background: var(--color-white);
+      border: 1px solid rgba(15, 19, 26, 0.12);
+      border-radius: var(--radius-l);
+      font-size: 26px;
+      color: var(--color-darkgray);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-btn.is-active {
+      background: var(--color-indigo-4);
+      border-color: var(--color-indigo-1);
+    }
+    /* 信息收集区域 */
+    .collection-area {
+      width: 690px;
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      margin-top: 24px;
+    }
+    .collection-title {
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 36px;
+      text-align: center;
+    }
+    .collection-section {
+      margin-bottom: 36px;
+    }
+    .collection-section:last-child {
+      margin-bottom: 0;
+    }
+    .section-label {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 18px;
+    }
+    .section-sublabel {
+      font-size: 24px;
+      color: var(--color-midgray);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* 出差信息收集区域 */
+    .trip-info-area {
+      width: 690px;
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      margin-top: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+    .trip-info-title {
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 36px;
+      text-align: center;
+    }
+    .form-field {
+      margin-bottom: 30px;
+    }
+    .form-label {
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 18px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      height: 84px;
+      padding: 0 24px;
+      border: 1px solid rgba(15, 19, 26, 0.12);
+      border-radius: var(--radius-l);
+      font-size: 26px;
+      font-family: inherit;
+      background: var(--color-white);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-indigo-1);
+    }
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    /* 地址标签 */
+    .address-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--color-indigo-4);
+      border-radius: var(--radius-l);
+      font-size: 26px;
+      color: var(--color-indigo-1);
+      margin-top: 12px;
+    }
+    /* 信息汇总卡片 */
+    .summary-card {
+      width: 690px;
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      margin-top: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+    .summary-title {
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--color-darkgray);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--color-bg);
+      font-size: 26px;
+    }
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+    .summary-label {
+      color: var(--color-lightgray);
+    }
+    .summary-value {
+      color: var(--color-darkgray);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- ====== 导航栏组件 开始 ====== -->
+  <div class="skill-header-component" style="
+    position: fixed; top: 0; left: 0;
+    width: 750px; height: 176px;
+    z-index: 9999;
+    display: flex; flex-direction: column;
+  ">
+    <!-- 状态栏 -->
+    <div style="width: 750px; height: 88px; flex-shrink: 0;">
+      <svg width="750" height="88" viewBox="0 0 750 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_nav)">
+          <rect width="750" height="88" fill="#F7F8FA"/>
+          <g clip-path="url(#clip1_nav)">
+            <path d="M59.8576 33.616C62.2936 33.616 64.1416 34.484 65.4296 36.276C66.6616 37.984 67.3056 40.364 67.3056 43.444C67.3056 46.692 66.6336 49.324 65.3176 51.34C63.9456 53.356 62.1256 54.392 59.8296 54.392C55.9376 54.392 53.7536 52.572 53.2496 48.96H56.2176C56.6096 50.892 57.8416 51.872 59.8576 51.872C61.2296 51.872 62.3216 51.172 63.1616 49.828C63.9456 48.54 64.3656 46.916 64.3656 44.984C64.3656 44.872 64.3376 44.76 64.3376 44.62H64.2256C63.6656 45.488 62.9376 46.132 62.0976 46.58C61.2856 46.972 60.3616 47.196 59.3256 47.196C57.3656 47.196 55.7696 46.552 54.5936 45.292C53.4456 44.06 52.8856 42.464 52.8856 40.504C52.8856 38.488 53.5296 36.864 54.8736 35.576C56.2176 34.26 57.8696 33.616 59.8576 33.616ZM59.9696 36.136C58.7376 36.136 57.7296 36.528 57.0016 37.368C56.2456 38.18 55.8816 39.216 55.8816 40.504C55.8816 41.792 56.2456 42.8 57.0016 43.556C57.7016 44.34 58.6816 44.732 59.9416 44.732C61.1736 44.732 62.1816 44.34 62.9096 43.556C63.6376 42.772 64.0016 41.708 64.0016 40.42C64.0016 39.104 63.6096 38.068 62.8816 37.312C62.1256 36.528 61.1456 36.136 59.9696 36.136ZM72.2787 39.636C72.8387 39.636 73.3427 39.832 73.7627 40.252C74.1547 40.644 74.3787 41.148 74.3787 41.736C74.3787 42.296 74.1547 42.8 73.7627 43.22C73.3427 43.612 72.8387 43.808 72.2787 43.808C71.6627 43.808 71.1867 43.612 70.8227 43.22C70.4027 42.8 70.2067 42.296 70.2067 41.736C70.2067 41.148 70.4027 40.644 70.8227 40.252C71.1867 39.832 71.6627 39.636 72.2787 39.636ZM72.2787 49.884C72.8387 49.884 73.3427 50.08 73.7627 50.5C74.1547 50.892 74.3787 51.396 74.3787 51.984C74.3787 52.544 74.1547 53.048 73.7627 53.468C73.3427 53.86 72.8387 54.056 72.2787 54.056C71.6627 54.056 71.1867 53.86 70.8227 53.468C70.4027 53.048 70.2067 52.544 70.2067 51.984C70.2067 51.396 70.4027 50.892 70.8227 50.5C71.1867 50.08 71.6627 49.884 72.2787 49.884ZM86.5156 34.008H89.3156V47.224H92.3396V49.66H89.3156V54H86.4036V49.66H76.6596V46.776L86.5156 34.008ZM86.3196 37.872L79.1516 47.224H86.4036V37.872H86.3196Z" fill="#0F131A"/>
+          </g>
+          <g clip-path="url(#clip2_nav)">
+            <rect opacity="0.35" x="678.344" y="33.6719" width="42" height="20.6667" rx="4.33333" fill="#0F131A" stroke="#0F131A" stroke-width="2"/>
+            <path opacity="0.4" d="M723.344 40.0078V48.0078C724.953 47.3303 726 45.7541 726 44.0078C726 42.2615 724.953 40.6854 723.344 40.0078Z" fill="#0F131A"/>
+            <rect x="681.344" y="36.6719" width="36" height="14.6667" rx="2.66667" fill="#0F131A"/>
+            <path d="M647.586 49.4623C650.138 47.3047 653.873 47.3046 656.424 49.4623C656.553 49.5783 656.628 49.7424 656.631 49.9154C656.635 50.0883 656.566 50.2552 656.443 50.3763L652.449 54.4076C652.332 54.526 652.172 54.5921 652.005 54.5921C651.839 54.5921 651.679 54.526 651.562 54.4076L647.567 50.3763C647.444 50.2551 647.376 50.0882 647.379 49.9154C647.383 49.7424 647.458 49.5782 647.586 49.4623ZM642.255 44.0843C647.752 38.9718 656.264 38.9716 661.76 44.0843C661.884 44.2041 661.955 44.369 661.957 44.5414C661.958 44.7138 661.891 44.8799 661.769 45.0023L659.459 47.3363C659.221 47.5742 658.837 47.5789 658.593 47.347C656.788 45.7127 654.44 44.8079 652.005 44.808C649.572 44.809 647.225 45.7137 645.421 47.347C645.177 47.5788 644.793 47.5743 644.555 47.3363L642.247 45.0023C642.125 44.8801 642.056 44.7139 642.058 44.5414C642.06 44.3689 642.131 44.2041 642.255 44.0843ZM636.923 38.723C645.353 30.6444 658.652 30.6444 667.083 38.723C667.205 38.843 667.274 39.007 667.275 39.1781C667.276 39.3491 667.209 39.5137 667.088 39.6351L664.776 41.9691C664.538 42.2082 664.151 42.2106 663.91 41.9749C660.698 38.9215 656.435 37.2193 652.003 37.2191C647.571 37.2191 643.308 38.9213 640.096 41.9749C639.855 42.2109 639.468 42.2085 639.23 41.9691L636.917 39.6351C636.796 39.5136 636.729 39.3491 636.73 39.1781C636.731 39.0069 636.801 38.8429 636.923 38.723Z" fill="#0F131A"/>
+            <path d="M596.676 46.6719C597.78 46.6719 598.676 47.5673 598.676 48.6719V52.6719C598.676 53.7764 597.78 54.6719 596.676 54.6719H594.676C593.571 54.6719 592.676 53.7764 592.676 52.6719V48.6719C592.676 47.5673 593.571 46.6719 594.676 46.6719H596.676ZM606.008 42.6719C607.112 42.6719 608.008 43.5673 608.008 44.6719V52.6719C608.008 53.7764 607.112 54.6719 606.008 54.6719H604.008C602.903 54.6719 602.008 53.7764 602.008 52.6719V44.6719C602.008 43.5673 602.903 42.6719 604.008 42.6719H606.008ZM624.676 33.3359C625.78 33.3359 626.676 34.2314 626.676 35.3359V52.6689C626.676 53.7735 625.78 54.6689 624.676 54.6689H622.676C621.571 54.6689 620.676 53.7735 620.676 52.6689V35.3359C620.676 34.2314 621.571 33.3359 622.676 33.3359H624.676ZM615.344 38C616.448 38 617.344 38.8954 617.344 40V52.667C617.344 53.7714 616.448 54.667 615.344 54.667H613.344C612.239 54.667 611.344 53.7714 611.344 52.667V40C611.344 38.8954 612.239 38 613.344 38H615.344Z" fill="#0F131A"/>
+          </g>
+        </g>
+        <defs>
+          <clipPath id="clip0_nav"><rect width="750" height="88" fill="white"/></clipPath>
+          <clipPath id="clip1_nav"><rect width="108" height="34" fill="white" transform="translate(24 27)"/></clipPath>
+          <clipPath id="clip2_nav"><rect width="133.323" height="22.672" fill="white" transform="translate(592.676 32.6641)"/></clipPath>
+        </defs>
+      </svg>
+    </div>
+    <!-- 导航栏 -->
+    <nav style="
+      box-sizing: border-box;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; width: 750px; height: 88px; background: #F7F8FA;
+    ">
+      <div style="display: flex; align-items: center; width: 114px;">
+        <div style="width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M38.5 10.5C39.3284 10.5 40 11.1716 40 12C40 12.8284 39.3284 13.5 38.5 13.5H9.5C8.67157 13.5 8 12.8284 8 12C8 11.1716 8.67157 10.5 9.5 10.5H38.5Z" fill="#0F131A"/>
+            <path d="M28.5 22.5C29.3284 22.5 30 23.1716 30 24C30 24.8284 29.3284 25.5 28.5 25.5H9.5C8.67157 25.5 8 24.8284 8 24C8 23.1716 8.67157 22.5 9.5 22.5H28.5Z" fill="#0F131A"/>
+            <path d="M33.5 34.5C34.3284 34.5 35 35.1716 35 36C35 36.8284 34.3284 37.5 33.5 37.5H9.5C8.67157 37.5 8 36.8284 8 36C8 35.1716 8.67157 34.5 9.5 34.5H33.5Z" fill="#0F131A"/>
+          </svg>
+        </div>
+      </div>
+      <div style="flex-grow: 1; display: flex; justify-content: center;">
+        <h1 style="margin: 0; font-weight: 500; font-size: 36px; line-height: 140%; text-align: center; color: #0F131A;">飞猪千问</h1>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: flex-end; width: 114px; gap: 18px;">
+        <div style="width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 7.5C24.8284 7.5 25.5 8.17157 25.5 9C25.5 9.82843 24.8284 10.5 24 10.5H12C10.067 10.5 8.5 12.067 8.5 14V38.1797L11.8076 34.6182C12.4698 33.9052 13.399 33.5 14.3721 33.5H36C37.933 33.5 39.5 31.933 39.5 30V23.5C39.5 22.6716 40.1716 22 41 22C41.8284 22 42.5 22.6716 42.5 23.5V30C42.5 33.5899 39.5899 36.5 36 36.5H14.3721C14.2331 36.5 14.1004 36.5583 14.0059 36.6602L9.83203 41.1543C8.28593 42.8193 5.5 41.7253 5.5 39.4531V14C5.5 10.4101 8.41015 7.5 12 7.5H24Z" fill="black"/>
+            <path d="M36.4541 3.99023C37.2825 3.99023 37.9541 4.66181 37.9541 5.49023V10.998H43.5C44.3284 10.998 45 11.6696 45 12.498C45 13.3265 44.3284 13.998 43.5 13.998H37.9541V19.4902C37.9541 20.3187 37.2825 20.9902 36.4541 20.9902C35.6257 20.9902 34.9541 20.3187 34.9541 19.4902V13.998H29.5C28.6716 13.998 28 13.3265 28 12.498C28 11.6696 28.6716 10.998 29.5 10.998H34.9541V5.49023C34.9541 4.66181 35.6257 3.99023 36.4541 3.99023Z" fill="black"/>
+          </svg>
+        </div>
+        <div style="width: 48px; height: 48px; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.4837 19.6036C9.87449 19.0423 9.83546 18.0929 10.3967 17.4837C10.958 16.8745 11.9074 16.8355 12.5166 17.3967L24.2281 28.1883L35.9395 17.3967C36.5487 16.8355 37.4981 16.8745 38.0595 17.4837C38.6207 18.0929 38.5816 19.0423 37.9724 19.6036L25.5836 31.0188L25.4351 31.1424C24.6718 31.7215 23.5905 31.6804 22.8725 31.0188L10.4837 19.6036Z" fill="#0F131A"/>
+          </svg>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <!-- ====== 导航栏组件 结束 ====== -->
+
+  <!-- 内容区域 -->
+  <div style="
+    padding: 176px 30px 258px;
+    width: 750px; box-sizing: border-box;
+  ">
+    <!-- 差旅助手官方介绍 -->
+    <div style="width: 690px; display: flex; flex-direction: column; align-items: flex-start; padding: 36px 0;">
+      <!-- 头像 -->
+      <div style="
+        width: 120px; height: 120px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        align-self: center;
+      ">
+        <img src="https://gw.alicdn.com/imgextra/i2/O1CN015CliHt1UeHvrIb6gb_!!6000000002542-2-tps-180-180.png" 
+             alt="差旅助手头像" 
+             style="width: 100%; height: 100%; object-fit: cover;">
+      </div>
+      
+      <!-- 标题和官方标签 -->
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; align-self: center;">
+        <span style="font-size: 36px; font-weight: 600; color: var(--color-darkgray);">差旅助手</span>
+        <span style="
+          padding: 6px 16px;
+          background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+          border-radius: 20px;
+          font-size: 22px;
+          font-weight: 500;
+          color: white;
+        ">官方</span>
+      </div>
+      
+      <!-- 描述文字 -->
+      <div style="text-align: left; max-width: 690px;">
+        <p style="font-size: 28px; line-height: 1.8; color: var(--color-darkgray); margin: 0 0 18px 0;">
+          你好！我是你的差旅助手，仅需花10s完成差标信息收集，未来你只需一句话（如"下周三去广州会展中心开会"），我将为你生成符合公司差标、距离最近的出差方案，还可以预约发票处理报销事宜。
+        </p>
+        <p style="font-size: 28px; line-height: 1.8; color: var(--color-darkgray); margin: 0;">
+          你也可以直接发关于公司差标资料或者图片给我，我为你定制符合公司差标的方案。
+        </p>
+      </div>
+    </div>
+
+    <!-- 信息收集区域 - 四个问题一次性展示 -->
+    <div class="collection-area" id="collection-area">
+      <div class="collection-title">差标配置</div>
+      
+      <!-- Q1: 职级 -->
+      <div class="collection-section">
+        <div class="section-label">您的职级是？</div>
+        <div class="selector-grid">
+          <div class="selector-option" onclick="selectOption(this, 'level', '高管/总监')">高管/总监</div>
+          <div class="selector-option" onclick="selectOption(this, 'level', '经理/主管')">经理/主管</div>
+          <div class="selector-option" onclick="selectOption(this, 'level', '普通员工')">普通员工</div>
+        </div>
+      </div>
+
+      <!-- Q2: 住宿预算 -->
+      <div class="collection-section">
+        <div class="section-label">住宿预算范围（每晚）？</div>
+        <div class="selector-grid-5">
+          <div class="selector-option" onclick="selectOption(this, 'hotel', '≤300元')">≤300元</div>
+          <div class="selector-option" onclick="selectOption(this, 'hotel', '300-500元')">300-500元</div>
+          <div class="selector-option" onclick="selectOption(this, 'hotel', '500-800元')">500-800元</div>
+          <div class="selector-option" onclick="selectOption(this, 'hotel', '800元以上')">800元以上</div>
+          <div class="selector-option" onclick="selectOption(this, 'hotel', '不限')">不限</div>
+        </div>
+      </div>
+
+      <!-- Q3: 交通偏好 -->
+      <div class="collection-section">
+        <div class="section-label">交通偏好？</div>
+        <div class="section-sublabel">✈️ 飞机舱位</div>
+        <div class="selector-grid" style="margin-bottom: 18px;">
+          <div class="selector-option" onclick="selectOption(this, 'flight', '仅经济舱')">仅经济舱</div>
+          <div class="selector-option" onclick="selectOption(this, 'flight', '可升商务舱')">可升商务舱</div>
+          <div class="selector-option" onclick="selectOption(this, 'flight', '不限')">不限</div>
+        </div>
+        <div class="section-sublabel">🚄 高铁座位</div>
+        <div class="selector-grid">
+          <div class="selector-option" onclick="selectOption(this, 'train', '二等座')">二等座</div>
+          <div class="selector-option" onclick="selectOption(this, 'train', '一等座')">一等座</div>
+          <div class="selector-option" onclick="selectOption(this, 'train', '商务座')">商务座</div>
+        </div>
+      </div>
+
+      <!-- Q4: 协议酒店 -->
+      <div class="collection-section">
+        <div class="section-label">是否有协议酒店/航司？</div>
+        <div class="selector-grid-2">
+          <div class="upload-btn" id="upload-btn" onclick="selectAgreement(this, '有，已上传')">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>有，请上传</span>
+          </div>
+          <div class="selector-option" onclick="selectOption(this, 'agreement', '无')">无</div>
+        </div>
+      </div>
+
+      <!-- 确认按钮 -->
+      <button class="confirm-button primary" id="confirm-btn" onclick="confirmPolicy()" disabled>确认差标配置</button>
+    </div>
+
+    <!-- 出差信息收集区域 -->
+    <div id="trip-info-section" style="display: none;">
+      <div class="ai-text">
+        <p>差标配置完成！现在请填写本次出差的具体信息：</p>
+      </div>
+      
+      <div class="trip-info-area">
+        <div class="trip-info-title">出差信息</div>
+        
+        <!-- 办公地址 -->
+        <div class="form-field">
+          <label class="form-label">📍 办公地址</label>
+          <input type="text" class="form-input" id="office-address" placeholder="请输入具体办公地址，如：阿里巴巴西溪C区">
+        </div>
+        
+        <!-- 出发日期和返回日期 -->
+        <div class="date-grid">
+          <div class="form-field">
+            <label class="form-label">📅 出发日期</label>
+            <input type="text" class="form-input" id="depart-date" placeholder="2024-12-23" onfocus="(this.type='date')" onblur="(this.type='text')">
+          </div>
+          <div class="form-field">
+            <label class="form-label">📅 返回日期</label>
+            <input type="text" class="form-input" id="return-date" placeholder="2024-12-25" onfocus="(this.type='date')" onblur="(this.type='text')">
+          </div>
+        </div>
+        
+        <button class="confirm-button primary" onclick="submitTripInfo()">提交出差信息</button>
+      </div>
+    </div>
+
+    <!-- 用户选择展示区域 -->
+    <div id="user-choices"></div>
+
+    <!-- 差旅方案结果 -->
+    <div id="travel-results" style="display: none;">
+      <div class="ai-text">
+        <p>收到！根据您的差标配置（<span id="result-level"></span> · 住宿<span id="result-hotel"></span>），为您查询 <strong><span id="result-depart-date"></span>-<span id="result-return-date"></span></strong> 北京到杭州的差旅方案：</p>
+        <div class="address-tag">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--color-indigo-1)">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span id="result-address"></span>
+        </div>
+      </div>
+
+      <!-- 推荐方案一 -->
+      <div class="plan-label">
+        <span class="plan-badge">🏆 推荐</span>
+        <span>最佳性价比方案</span>
+      </div>
+
+      <!-- 交通推荐理由 -->
+      <div class="ai-text" style="padding: 12px 0 18px;">
+        <p style="font-size: 26px; color: var(--color-midgray); margin: 0;">✈️ 航班舒适度与性价比较高，早班机抵达后有充足时间开展工作；晚班机充分利用白天工作时间，国航服务品质有保障。</p>
+      </div>
+
+      <!-- 去程机票 -->
+      <div class="flight-card">
+        <div class="card-header">
+          <div class="card-icon flight">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+          </div>
+          <span class="card-title">机票丨<span class="result-depart-date"></span> 周一 北京-杭州</span>
+        </div>
+        <div class="card-body">
+          <div class="card-left">
+            <div class="info-row">
+              <svg width="25" height="25" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff5533"/></svg>
+              <span>海南航空</span>
+              <span>HU7605</span>
+              <div class="divider"></div>
+              <span>波音737</span>
+            </div>
+            <div class="info-row dark">
+              <span>经济舱5折</span>
+              <div class="divider"></div>
+              <span>托运20KG</span>
+              <div class="divider"></div>
+              <span>退改¥200起</span>
+            </div>
+            <div class="itinerary">
+              <div class="time-block start">
+                <span class="time">07:30</span>
+                <span class="station">首都机场T2</span>
+              </div>
+              <div class="duration-line">
+                <span class="duration">2小时10分</span>
+                <div class="arrow-line"></div>
+              </div>
+              <div class="time-block end">
+                <span class="time">09:40</span>
+                <span class="station">萧山机场T3</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <div class="price-area">
+              <span class="original-price">¥980</span>
+              <div class="current-price">
+                <span class="currency">¥</span>
+                <span class="amount">580</span>
+              </div>
+              <div class="discount-tag">
+                <span>优惠</span>
+                <div class="discount-divider"></div>
+                <span>已减¥400</span>
+              </div>
+            </div>
+            <button class="book-btn">预订</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 返程机票 -->
+      <div class="flight-card">
+        <div class="card-header">
+          <div class="card-icon flight">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+          </div>
+          <span class="card-title">机票丨<span class="result-return-date"></span> 周三 杭州-北京</span>
+        </div>
+        <div class="card-body">
+          <div class="card-left">
+            <div class="info-row">
+              <svg width="25" height="25" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff3333"/></svg>
+              <span>中国国际航空</span>
+              <span>CA1234</span>
+              <div class="divider"></div>
+              <span>空客A320</span>
+            </div>
+            <div class="info-row dark">
+              <span>经济舱6折</span>
+              <div class="divider"></div>
+              <span>托运20KG</span>
+              <div class="divider"></div>
+              <span>退改¥150起</span>
+            </div>
+            <div class="itinerary">
+              <div class="time-block start">
+                <span class="time">18:00</span>
+                <span class="station">萧山机场T1</span>
+              </div>
+              <div class="duration-line">
+                <span class="duration">2小时10分</span>
+                <div class="arrow-line"></div>
+              </div>
+              <div class="time-block end">
+                <span class="time">20:10</span>
+                <span class="station">首都机场T3</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-right">
+            <div class="price-area">
+              <span class="original-price">¥1050</span>
+              <div class="current-price">
+                <span class="currency">¥</span>
+                <span class="amount">620</span>
+              </div>
+              <div class="discount-tag">
+                <span>优惠</span>
+                <div class="discount-divider"></div>
+                <span>已减¥430</span>
+              </div>
+            </div>
+            <button class="book-btn">预订</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 酒店推荐理由 -->
+      <div class="ai-text" style="padding: 24px 0 18px;">
+        <p style="font-size: 26px; color: var(--color-midgray); margin: 0;">🏨 酒店距办公地点步行5分钟直达，品牌系列酒店体验较好，周边配套设施完善。</p>
+      </div>
+
+      <!-- 酒店推荐 -->
+      <div class="hotel-card-wrapper">
+        <div class="hotel-card">
+          <div class="hotel-image" style="background-image: url('https://gw.alicdn.com/imgextra/i2/O1CN01L61Z9y21qXqt7S0Vk_!!6000000007036-2-tps-960-1280.png')"></div>
+          <div class="hotel-content">
+            <div class="hotel-main">
+              <div class="hotel-title-line">
+                <span class="hotel-name">全季酒店（阿里巴巴西溪园区店）</span>
+                <span class="hotel-tag">高档型</span>
+              </div>
+              <div class="hotel-info">
+                <span class="hotel-rating">4.8分</span>
+                <span class="hotel-desc">推荐率96% · 距办公地点3.2km</span>
+              </div>
+              <div class="hotel-info">
+                <span class="hotel-desc">含早 · 免费取消</span>
+              </div>
+            </div>
+            <div class="hotel-footer">
+              <div class="hotel-price-area">
+                <div class="hotel-price">
+                  <span class="hotel-currency">¥</span>
+                  <span class="hotel-amount">389</span>
+                  <span class="hotel-suffix">起/晚</span>
+                </div>
+                <span class="hotel-discount">已享会员价</span>
+              </div>
+              <button class="book-btn">预订</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 费用总计 -->
+      <div style="width: 690px; background: var(--color-white); border-radius: var(--radius-xl); padding: 30px; margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+          <span style="font-size: 28px; font-weight: 500; color: var(--color-darkgray);">费用总计</span>
+          <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span style="font-size: 24px; color: var(--color-lightgray);">预估</span>
+            <span style="font-family: 'Fliggy Sans 102'; font-size: 48px; font-weight: bold; color: var(--color-darkgray);">¥1,978</span>
+          </div>
+        </div>
+        <div style="font-size: 24px; color: var(--color-midgray); line-height: 1.6;">
+          <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+            <span>往返机票</span>
+            <span>¥1,200</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+            <span>酒店2晚</span>
+            <span>¥778</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; color: var(--color-indigo-1);">
+            <span>✓ 符合差标</span>
+            <span>在预算范围内</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 点赞与分享组件 -->
+    <div style="width: 690px; padding-top: 24px; display: flex; flex-direction: column; gap: 18px;">
+      <!-- 免责声明 -->
+      <p style="font-size: 24px; font-weight: 400; color: #919499; margin: 0; line-height: 1.4;">回答由AI生成，内容仅供参考</p>
+      <!-- 操作栏 -->
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <!-- 左侧按钮组 -->
+        <div style="display: flex; gap: 12px;">
+          <button style="width: 72px; height: 72px; display: flex; justify-content: center; align-items: center; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; cursor: pointer; padding: 0;" aria-label="点赞">
+            <img src="https://gw.alicdn.com/imgextra/i2/O1CN01SFT3RD2A6aeMxtJOt_!!6000000008154-2-tps-64-64.png" alt="点赞" width="32" height="32">
+          </button>
+          <button style="width: 72px; height: 72px; display: flex; justify-content: center; align-items: center; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; cursor: pointer; padding: 0;" aria-label="点踩">
+            <img src="https://gw.alicdn.com/imgextra/i1/O1CN01EUrI4o1bOtvujdMCF_!!6000000003456-2-tps-64-64.png" alt="点踩" width="32" height="32">
+          </button>
+          <button style="width: 72px; height: 72px; display: flex; justify-content: center; align-items: center; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; cursor: pointer; padding: 0;" aria-label="分享">
+            <img src="https://gw.alicdn.com/imgextra/i1/O1CN01f5oE2k1DYTQtfTRCH_!!6000000000228-2-tps-64-64.png" alt="分享" width="32" height="32">
+          </button>
+        </div>
+        <!-- 右侧思考链按钮 -->
+        <button style="display: flex; align-items: center; padding: 18px; gap: 12px; height: 72px; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); border-radius: 24px; cursor: pointer; box-sizing: border-box;">
+          <img src="https://gw.alicdn.com/imgextra/i2/O1CN01Xqbrpd1jOus8H3PtA_!!6000000004539-2-tps-84-84.png" alt="思考链图标" width="42" height="42">
+          <span style="font-size: 26px; font-weight: 400; color: #0F131A; line-height: 1.4;">已完成</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 追问组件 -->
+    <div style="width: 690px; margin-top: 42px; display: flex; flex-direction: column; gap: 18px;">
+      <p style="font-size: 30px; font-weight: 400; line-height: 1.7; color: #0F131A; margin: 0;">你还可以问：</p>
+      <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px;">
+        <a href="#" style="display: inline-flex; align-items: center; gap: 12px; height: 84px; padding: 24px; box-sizing: border-box; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; text-decoration: none; cursor: pointer;">
+          <span style="font-size: 26px; line-height: 1.4; color: #0F131A; white-space: nowrap;">帮我调整出发时间</span>
+          <img src="https://gw.alicdn.com/imgextra/i1/O1CN01epc6Kw1rj5EqPzBsT_!!6000000005666-2-tps-40-40.png" alt="箭头" width="20" height="20">
+        </a>
+        <a href="#" style="display: inline-flex; align-items: center; gap: 12px; height: 84px; padding: 24px; box-sizing: border-box; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; text-decoration: none; cursor: pointer;">
+          <span style="font-size: 26px; line-height: 1.4; color: #0F131A; white-space: nowrap;">查看其他酒店选择</span>
+          <img src="https://gw.alicdn.com/imgextra/i1/O1CN01epc6Kw1rj5EqPzBsT_!!6000000005666-2-tps-40-40.png" alt="箭头" width="20" height="20">
+        </a>
+        <a href="#" style="display: inline-flex; align-items: center; gap: 12px; height: 84px; padding: 24px; box-sizing: border-box; background: #FFFFFF; border: 1px solid rgba(15,19,26,0.12); border-radius: 24px; text-decoration: none; cursor: pointer;">
+          <span style="font-size: 26px; line-height: 1.4; color: #0F131A; white-space: nowrap;">帮我预约开发票</span>
+          <img src="https://gw.alicdn.com/imgextra/i1/O1CN01epc6Kw1rj5EqPzBsT_!!6000000005666-2-tps-40-40.png" alt="箭头" width="20" height="20">
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 底部输入区组件 开始 ====== -->
+  <div style="
+    position: fixed; bottom: 0; left: 0;
+    width: 750px; height: 258px;
+    z-index: 9998;
+  ">
+    <img
+      src="https://gw.alicdn.com/imgextra/i3/O1CN01A7yDG91iDdVASDjP3_!!6000000004379-2-tps-1500-516.png"
+      alt="底部输入区"
+      style="width: 100%; height: 100%; display: block;"
+    >
+  </div>
+  <!-- ====== 底部输入区组件 结束 ====== -->
+
+  <script>
+    let selections = {
+      level: '',
+      hotel: '',
+      flight: '',
+      train: '',
+      agreement: ''
+    };
+    let tripInfo = {
+      address: '',
+      departDate: '',
+      returnDate: ''
+    };
+
+    function checkAllSelected() {
+      const btn = document.getElementById('confirm-btn');
+      if (selections.level && selections.hotel && selections.flight && selections.train && selections.agreement) {
+        btn.disabled = false;
+      }
+    }
+
+    function selectOption(element, type, value) {
+      // 同组内取消其他选中
+      const parent = element.parentElement;
+      parent.querySelectorAll('.selector-option').forEach(opt => opt.classList.remove('is-active'));
+      element.classList.add('is-active');
+      
+      selections[type] = value;
+      checkAllSelected();
+    }
+
+    function selectAgreement(element, value) {
+      // 取消其他选中
+      const parent = element.parentElement;
+      parent.querySelectorAll('.selector-option').forEach(opt => opt.classList.remove('is-active'));
+      
+      // 上传按钮样式
+      const uploadBtn = document.getElementById('upload-btn');
+      if (value === '有，已上传') {
+        uploadBtn.classList.add('is-active');
+        uploadBtn.querySelector('span').textContent = '已上传';
+      } else {
+        uploadBtn.classList.remove('is-active');
+        uploadBtn.querySelector('span').textContent = '有，请上传';
+        element.classList.add('is-active');
+      }
+      
+      selections.agreement = value;
+      checkAllSelected();
+    }
+
+    function confirmPolicy() {
+      // 隐藏差标配置区域，显示出差信息收集区域
+      document.getElementById('collection-area').style.display = 'none';
+      document.getElementById('trip-info-section').style.display = 'block';
+      document.getElementById('trip-info-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function submitTripInfo() {
+      // 获取出差信息
+      tripInfo.address = document.getElementById('office-address').value.trim();
+      tripInfo.departDate = document.getElementById('depart-date').value;
+      tripInfo.returnDate = document.getElementById('return-date').value;
+      
+      // 验证
+      if (!tripInfo.address || !tripInfo.departDate || !tripInfo.returnDate) {
+        alert('请填写完整的出差信息');
+        return;
+      }
+      
+      // 格式化日期显示
+      const departDateObj = new Date(tripInfo.departDate);
+      const returnDateObj = new Date(tripInfo.returnDate);
+      const departDateStr = `${departDateObj.getMonth() + 1}月${departDateObj.getDate()}日`;
+      const returnDateStr = `${returnDateObj.getMonth() + 1}月${returnDateObj.getDate()}日`;
+      
+      // 显示用户选择气泡
+      const container = document.getElementById('user-choices');
+      const bubble = document.createElement('div');
+      bubble.className = 'user-choice-bubble';
+      bubble.innerHTML = `
+        <div class="user-choice-content">
+          <strong>出差信息：</strong><br>
+          办公地址：${tripInfo.address}<br>
+          出发日期：${departDateStr}<br>
+          返回日期：${returnDateStr}
+        </div>
+      `;
+      container.appendChild(bubble);
+      
+      // 更新结果区域的配置信息
+      document.getElementById('result-level').textContent = selections.level;
+      document.getElementById('result-hotel').textContent = selections.hotel;
+      document.getElementById('result-depart-date').textContent = departDateStr;
+      document.getElementById('result-return-date').textContent = returnDateStr;
+      document.getElementById('result-address').textContent = tripInfo.address;
+      
+      // 更新卡片中的日期
+      document.querySelectorAll('.result-depart-date').forEach(el => el.textContent = departDateStr);
+      document.querySelectorAll('.result-return-date').forEach(el => el.textContent = returnDateStr);
+      
+      // 隐藏出差信息区域，显示差旅方案
+      document.getElementById('trip-info-section').style.display = 'none';
+      document.getElementById('travel-results').style.display = 'block';
+      document.getElementById('travel-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
